@@ -17,6 +17,7 @@
   let activities = [];
   let currentFilter = "urgent";
   let toastTimer = null;
+  let actionConfirmResolver = null;
 
   function showOnly(id) {
     ["configView", "loginView", "deniedView", "appShell"].forEach(view => {
@@ -82,7 +83,7 @@
     }).format(new Date(value));
   }
 
-  // Format nominal: Rp1.500.000
+  // FORMAT NOMINAL RUPIAH
   function rupiah(value) {
     const amount = Number(value || 0);
     return "Rp" + new Intl.NumberFormat("id-ID", {
@@ -90,13 +91,11 @@
     }).format(Number.isFinite(amount) ? amount : 0);
   }
 
-  // Mengubah nominal menjadi angka.
   function parseMoney(value) {
     const digits = String(value ?? "").replace(/\D/g, "");
     return digits ? Number(digits) : 0;
   }
 
-  // Format input dengan titik ribuan.
   function formatMoneyInput(value) {
     const amount = parseMoney(value);
     return amount
@@ -172,7 +171,7 @@
     }
   }
 
-  // AKTIVITAS
+  // CATAT AKTIVITAS
   async function logActivity(websiteId, action, detail) {
     const { error } = await sb
       .from("activity_logs")
@@ -282,11 +281,9 @@
       });
   }
 
-  // LOAD DATABASE
+  // AMBIL DATA SUPABASE
   async function loadData(showSkeleton = false) {
-    if (showSkeleton) {
-      showDashboardSkeleton();
-    }
+    if (showSkeleton) showDashboardSkeleton();
 
     try {
       const [
@@ -329,13 +326,11 @@
       throw error;
 
     } finally {
-      if (showSkeleton) {
-        hideDashboardSkeleton();
-      }
+      if (showSkeleton) hideDashboardSkeleton();
     }
   }
 
-  // FILTER UTAMA
+  // FILTER
   function matchesMainFilter(site) {
     const status = statusOf(site);
     const remaining = daysLeft(site.expiry_date);
@@ -387,9 +382,11 @@
 
     const uniqueClients = new Set(
       websites
-        .map(site => String(site.customer || "")
-          .trim()
-          .toLocaleLowerCase("id-ID"))
+        .map(site =>
+          String(site.customer || "")
+            .trim()
+            .toLocaleLowerCase("id-ID")
+        )
         .filter(Boolean)
     );
 
@@ -464,6 +461,7 @@
     $("recordCount").textContent =
       `Showing ${rows.length} Records`;
 
+    // TABEL WEBSITE
     $("websiteRows").innerHTML = rows.map(site => {
       const status = statusOf(site);
       const remaining = daysLeft(site.expiry_date);
@@ -483,12 +481,10 @@
       const domain = escapeHtml(site.domain);
       const customer = escapeHtml(site.customer);
 
-      // BARIS SUSPENDED MENGGUNAKAN CLASS MERAH.
       const statusClass =
         status === "suspended" ? "row-suspended" :
         status === "expired" ? "row-expired" :
-        status === "soon" ? "row-urgent" :
-        "";
+        status === "soon" ? "row-urgent" : "";
 
       return `<tr class="record-row ${statusClass}">
         <td class="client-cell">
@@ -537,35 +533,43 @@
           <div class="actions">
 
             <button
-              class="icon-action renew-action"
+              class="action-btn action-btn-renew"
               data-action="renew"
               data-id="${site.id}"
-              title="Perpanjang"
-              aria-label="Perpanjang">↻</button>
-
-            <button
-              class="icon-action edit-action"
-              data-action="edit"
-              data-id="${site.id}"
-              title="Edit"
-              aria-label="Edit">✎</button>
-
-            <button
-              class="icon-action status-action"
-              data-action="status"
-              data-status="${statusAction}"
-              data-id="${site.id}"
-              title="${statusLabel}"
-              aria-label="${statusLabel}">
-              ${status === "suspended" ? "▶" : "Ⅱ"}
+              title="Perpanjang masa aktif">
+              <span class="action-btn-icon">↻</span>
+              <span>Perpanjang</span>
             </button>
 
             <button
-              class="icon-action delete-action"
+              class="action-btn action-btn-edit"
+              data-action="edit"
+              data-id="${site.id}"
+              title="Edit data website">
+              <span class="action-btn-icon">✎</span>
+              <span>Edit</span>
+            </button>
+
+            <button
+              class="action-btn ${status === "suspended" ? "action-btn-activate" : "action-btn-suspend"}"
+              data-action="status"
+              data-status="${statusAction}"
+              data-id="${site.id}"
+              title="${statusLabel}">
+              <span class="action-btn-icon">
+                ${status === "suspended" ? "▶" : "Ⅱ"}
+              </span>
+              <span>${statusLabel}</span>
+            </button>
+
+            <button
+              class="action-btn action-btn-delete"
               data-action="delete"
               data-id="${site.id}"
-              title="Hapus"
-              aria-label="Hapus">⋮</button>
+              title="Hapus website">
+              <span class="action-btn-icon">×</span>
+              <span>Hapus</span>
+            </button>
 
           </div>
         </td>
@@ -821,14 +825,99 @@
     }
   }
 
-  // SUSPEND / AKTIFKAN WEBSITE
-  async function changeStatus(site, status) {
-    const action =
-      status === "suspended" ? "suspend" : "aktifkan kembali";
+  // CUSTOM CONFIRMATION MODAL
+  // Menggantikan popup bawaan browser.
+  function askActionConfirm(options = {}) {
+    return new Promise(resolve => {
+      if (actionConfirmResolver) {
+        actionConfirmResolver(false);
+      }
 
-    if (!confirm(`Yakin ingin ${action} ${site.domain}?`)) {
-      return;
-    }
+      actionConfirmResolver = resolve;
+
+      const variant =
+        options.variant === "success" ? "success" : "danger";
+
+      const modal = $("actionConfirmModal");
+      const dialog = $("actionConfirmDialog");
+      const icon = $("actionConfirmIcon");
+      const accept = $("actionConfirmAccept");
+
+      $("actionConfirmEyebrow").textContent =
+        options.eyebrow || "Konfirmasi tindakan";
+
+      $("actionConfirmTitle").textContent =
+        options.title || "Yakin ingin melanjutkan?";
+
+      $("actionConfirmMessage").textContent =
+        options.message || "Periksa kembali tindakan yang akan dilakukan.";
+
+      icon.textContent =
+        options.icon || (variant === "success" ? "✓" : "!");
+
+      icon.className = "confirm-icon " + variant;
+      dialog.className = "confirm-dialog " + variant;
+
+      accept.textContent =
+        options.confirmText || "Ya, lanjutkan";
+
+      accept.className =
+        "confirm-btn confirm-btn-primary " + variant;
+
+      modal.classList.add("show");
+      modal.setAttribute("aria-hidden", "false");
+
+      document.body.classList.add("confirm-open");
+
+      window.setTimeout(() => {
+        $("actionConfirmCancel").focus();
+      }, 40);
+    });
+  }
+
+  function closeActionConfirm(confirmed = false) {
+    const modal = $("actionConfirmModal");
+
+    if (!modal) return;
+
+    modal.classList.remove("show");
+    modal.setAttribute("aria-hidden", "true");
+
+    document.body.classList.remove("confirm-open");
+
+    const resolve = actionConfirmResolver;
+    actionConfirmResolver = null;
+
+    if (resolve) resolve(confirmed);
+  }
+
+  // SUSPEND / AKTIFKAN
+  async function changeStatus(site, status) {
+    const isSuspending = status === "suspended";
+
+    const confirmed = await askActionConfirm({
+      variant: isSuspending ? "danger" : "success",
+
+      eyebrow: isSuspending
+        ? "Penangguhan website"
+        : "Aktivasi website",
+
+      title: isSuspending
+        ? "Suspend website ini?"
+        : "Aktifkan kembali?",
+
+      message: isSuspending
+        ? `Status ${site.domain} akan diubah menjadi Suspended di RenewalPro. Tindakan ini hanya mengubah status di dashboard, belum mematikan layanan pada server hosting.`
+        : `Website ${site.domain} akan ditandai Aktif kembali di RenewalPro.`,
+
+      confirmText: isSuspending
+        ? "Ya, suspend"
+        : "Ya, aktifkan",
+
+      icon: isSuspending ? "Ⅱ" : "✓"
+    });
+
+    if (!confirmed) return;
 
     try {
       const { error } = await sb
@@ -846,7 +935,11 @@
 
       await loadData();
 
-      toast("Status berhasil diperbarui.");
+      toast(
+        isSuspending
+          ? "Website berhasil di-suspend."
+          : "Website berhasil diaktifkan kembali."
+      );
 
     } catch (error) {
       toast(
@@ -858,11 +951,22 @@
 
   // HAPUS WEBSITE
   async function deleteSite(site) {
-    if (!confirm(
-      `Hapus ${site.domain}? Riwayat perpanjangan tetap tersimpan, tetapi relasi website dilepas.`
-    )) {
-      return;
-    }
+    const confirmed = await askActionConfirm({
+      variant: "danger",
+
+      eyebrow: "Hapus data website",
+
+      title: "Hapus website ini?",
+
+      message:
+        `Data ${site.domain} akan dihapus dari daftar website. Riwayat perpanjangan tetap tersimpan, tetapi relasi website dilepas. Tindakan ini tidak dapat dibatalkan.`,
+
+      confirmText: "Ya, hapus website",
+
+      icon: "×"
+    });
+
+    if (!confirmed) return;
 
     try {
       await logActivity(
@@ -1012,6 +1116,7 @@
         $("renewPeriod").value !== "custom";
     });
 
+    // TUTUP MODAL
     document.querySelectorAll("[data-close]").forEach(button => {
       button.addEventListener("click", () => {
         $(button.dataset.close).classList.remove("show");
@@ -1020,10 +1125,37 @@
 
     document.querySelectorAll(".modal-backdrop").forEach(modal => {
       modal.addEventListener("click", event => {
-        if (event.target === modal) {
+        if (event.target !== modal) return;
+
+        if (modal.id === "actionConfirmModal") {
+          closeActionConfirm(false);
+        } else {
           modal.classList.remove("show");
         }
       });
+    });
+
+    // TOMBOL MODAL KONFIRMASI
+    $("actionConfirmCancel").addEventListener("click", () => {
+      closeActionConfirm(false);
+    });
+
+    $("actionConfirmClose").addEventListener("click", () => {
+      closeActionConfirm(false);
+    });
+
+    $("actionConfirmAccept").addEventListener("click", () => {
+      closeActionConfirm(true);
+    });
+
+    // TUTUP MODAL DENGAN ESCAPE
+    document.addEventListener("keydown", event => {
+      if (
+        event.key === "Escape" &&
+        $("actionConfirmModal").classList.contains("show")
+      ) {
+        closeActionConfirm(false);
+      }
     });
 
     // FILTER NAVIGASI
@@ -1040,7 +1172,10 @@
 
         document.querySelectorAll(".top-nav-link")
           .forEach(nav => {
-            nav.classList.toggle("active", nav === button);
+            nav.classList.toggle(
+              "active",
+              nav === button
+            );
           });
 
         render();
@@ -1115,7 +1250,10 @@
         "Gagal mengambil data Supabase: " +
         (error.message || "Periksa schema, RLS, dan konfigurasi.");
 
-      toast("Gagal memuat data dari Supabase.", "error");
+      toast(
+        "Gagal memuat data dari Supabase.",
+        "error"
+      );
     }
   }
 

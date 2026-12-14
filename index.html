@@ -448,25 +448,259 @@ tbody tr.row-urgent td:first-child { border-left-color: #d9a637; }
   font-variant-numeric: tabular-nums;
 }
 .cost-cell small { display: block; margin-top: 2px; color: #7b8494; font-size: 10px; }
-.actions { display: flex; align-items: center; justify-content: flex-start; gap: 5px; }
-.icon-action {
-  width: 31px;
-  height: 31px;
+
+/* RenewalPro action buttons */
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 278px;
+}
+.action-btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 7px 10px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .08px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
+  animation: renewalActionIn .38s cubic-bezier(.2,.8,.2,1) both;
+}
+.action-btn > * { position: relative; z-index: 1; }
+.action-btn::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.58) 48%, transparent 76%);
+  transform: translateX(-130%);
+  transition: transform .55s ease;
+  pointer-events: none;
+}
+.action-btn:hover::before { transform: translateX(130%); }
+.action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 15px rgba(37, 48, 75, .12);
+}
+.action-btn:active { transform: translateY(0) scale(.96); }
+.action-btn:focus-visible {
+  outline: 3px solid rgba(91, 80, 196, .22);
+  outline-offset: 2px;
+}
+.action-btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+.action-btn-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  border-radius: 5px;
+  background: rgba(255,255,255,.65);
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1;
+}
+.action-btn-renew {
+  color: #14734f;
+  border-color: #b8e5d0;
+  background: linear-gradient(135deg, #effcf5, #dcf7e9);
+}
+.action-btn-edit {
+  color: #5143b5;
+  border-color: #d8d2ff;
+  background: linear-gradient(135deg, #f5f3ff, #e9e6ff);
+}
+.action-btn-suspend {
+  color: #b42336;
+  border-color: #f2c5cc;
+  background: linear-gradient(135deg, #fff3f4, #ffe3e7);
+}
+.action-btn-activate {
+  color: #14734f;
+  border-color: #b8e5d0;
+  background: linear-gradient(135deg, #effcf5, #dcf7e9);
+}
+.action-btn-delete {
+  color: #a82d3d;
+  border-color: #f0cbd0;
+  background: #fff;
+}
+.action-btn-delete:hover {
+  color: #fff;
+  border-color: #c93649;
+  background: #c93649;
+}
+.action-btn-delete:hover .action-btn-icon { background: rgba(255,255,255,.2); }
+.actions-cell { min-width: 285px; }
+.actions-col { min-width: 285px; }
+@keyframes renewalActionIn {
+  from { opacity:  0; transform: translateY(7px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Custom animated confirmation dialog */
+.confirm-backdrop {
+  z-index: 60;
+  background: rgba(20, 25, 43, .56);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+.confirm-dialog {
+  position: relative;
+  width: min(430px, 100%);
+  padding: 28px 26px 22px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.75);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 28px 90px rgba(12, 20, 45, .28);
+  animation: renewalConfirmIn .32s cubic-bezier(.18,.85,.25,1.18) both;
+}
+.confirm-dialog::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, #6558d3, #8c80ef);
+}
+.confirm-dialog.danger::before { background: linear-gradient(90deg, #d52f48, #ff7b83); }
+.confirm-dialog.success::before { background: linear-gradient(90deg, #16875e, #55d5a1); }
+.confirm-close {
+  position: absolute;
+  top: 14px;
+  right: 15px;
   display: grid;
   place-items: center;
-  border: 1px solid #e4e7ee;
-  border-radius: 8px;
-  background: #fff;
-  color: #647086;
-  font-size: 15px;
-  font-weight: 800;
-  transition: background .15s ease, border-color .15s ease, transform .15s ease;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 10px;
+  color: #778196;
+  background: #f3f5f9;
+  font-size: 20px;
+  cursor: pointer;
+  transition: transform .18s ease, background .18s ease;
 }
-.icon-action:hover { transform: translateY(-1px); background: #f7f8fc; border-color: #cbd2df; }
-.renew-action { color: #23845e; border-color: #b8dfce; background: #f6fcf8; }
-.edit-action { color: #5364c7; }
-.status-action { color: #a06e17; }
-.delete-action { color: #bd4d57; }
+.confirm-close:hover { transform: rotate(90deg); background: #e9ecf4; }
+.confirm-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 19px;
+  border-radius: 18px;
+  color: #bd263b;
+  background: #fff0f2;
+  font-size: 25px;
+  font-weight: 900;
+  animation: renewalIconPop .42s .06s cubic-bezier(.2,.9,.25,1.3) both;
+}
+.confirm-icon::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border: 1px solid rgba(204, 51, 72, .18);
+  border-radius: 22px;
+  animation: renewalConfirmPulse 2s ease-out infinite;
+}
+.confirm-icon.success { color: #16845b; background: #eafaf2; }
+.confirm-icon.success::after { border-color: rgba(22,132,91,.18); }
+.confirm-eyebrow {
+  display: block;
+  margin-bottom: 7px;
+  color: #7b8293;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1.15px;
+  text-transform: uppercase;
+}
+.confirm-copy h2 {
+  margin: 0 0 9px;
+  color: #222b3d;
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: -.5px;
+}
+.confirm-copy p {
+  margin: 0;
+  color: #697386;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 25px;
+}
+.confirm-btn {
+  min-height: 41px;
+  padding: 10px 16px;
+  border: 1px solid #e2e6ee;
+  border-radius: 11px;
+  background: #f7f8fb;
+  color: #5d6678;
+  font-size: 11px;
+  font-weight: 850;
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.confirm-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(20,30,55,.1); }
+.confirm-btn:active { transform: scale(.97); }
+.confirm-btn-primary {
+  border-color: #bd2f43;
+  color: #fff;
+  background: linear-gradient(135deg, #d9485b, #b9233a);
+  box-shadow: 0 5px 12px rgba(190, 38, 59, .18);
+}
+.confirm-btn-primary.success {
+  border-color: #16845b;
+  background: linear-gradient(135deg, #20a875, #14734f);
+  box-shadow: 0 5px 12px rgba(22, 132, 91, .18);
+}
+.confirm-btn-primary:hover { filter: brightness(1.04); }
+@keyframes renewalConfirmIn {
+  from { opacity: 0; transform: translateY(15px) scale(.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes renewalIconPop {
+  from { opacity: 0; transform: scale(.55) rotate(-12deg); }
+  to { opacity: 1; transform: scale(1) rotate(0); }
+}
+@keyframes renewalConfirmPulse {
+  0% { opacity: .7; transform: scale(.94); }
+  100% { opacity: 0; transform: scale(1.28); }
+}
+@media (max-width: 760px) {
+  .actions { min-width: 260px; gap: 6px; }
+  .action-btn { min-height: 32px; padding: 6px 8px; font-size: 9px; }
+  .actions-cell, .actions-col { min-width: 265px; }
+  .confirm-dialog { padding: 25px 20px 19px; border-radius: 19px; }
+  .confirm-copy h2 { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .action-btn, .confirm-dialog, .confirm-icon, .confirm-icon::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 .empty { padding: 40px 16px; color: var(--muted); text-align: center; }
 .empty b { display: block; color: #3d4659; font-size: 13px; }
 .empty p { margin: 4px 0 0; font-size: 11px; }
@@ -999,6 +1233,27 @@ tbody tr.row-suspended .client-avatar {
     <p class="hint">Perpanjangan dilakukan secara atomik di database. Jika masa aktif telah lewat, hitungan dimulai dari hari ini.</p>
   </div><div class="modal-foot"><button type="button" class="btn" data-close="renewModal">Batal</button><button class="btn primary" type="submit">Simpan Perpanjangan</button></div></form>
 </div></div>
+
+<div class="modal-backdrop confirm-backdrop" id="actionConfirmModal"
+     role="dialog" aria-modal="true" aria-hidden="true"
+     aria-labelledby="actionConfirmTitle">
+  <div class="confirm-dialog danger" id="actionConfirmDialog">
+    <button type="button" class="confirm-close" id="actionConfirmClose"
+            aria-label="Tutup konfirmasi">×</button>
+    <div class="confirm-icon" id="actionConfirmIcon" aria-hidden="true">!</div>
+    <div class="confirm-copy">
+      <span class="confirm-eyebrow" id="actionConfirmEyebrow">Konfirmasi tindakan</span>
+      <h2 id="actionConfirmTitle">Yakin ingin melanjutkan?</h2>
+      <p id="actionConfirmMessage">Periksa kembali tindakan yang akan dilakukan.</p>
+    </div>
+    <div class="confirm-actions">
+      <button type="button" class="confirm-btn" id="actionConfirmCancel">Batal</button>
+      <button type="button" class="confirm-btn confirm-btn-primary"
+              id="actionConfirmAccept">Ya, lanjutkan</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 <script src="assets/app.js"></script>
 </body></html>

@@ -705,6 +705,92 @@ code { padding: 2px 4px; border-radius: 4px; background: #eef1f7; font-size: 11p
   .modal .full { grid-column: auto; }
 }
 
+
+/* Skeleton loading animation */
+.skeleton-shimmer,
+.skeleton-line,
+.skeleton-circle {
+  position: relative;
+  overflow: hidden;
+  background: #e9edf5 !important;
+  color: transparent !important;
+  border-color: transparent !important;
+}
+.skeleton-shimmer::after,
+.skeleton-line::after,
+.skeleton-circle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,.72) 48%, transparent 100%);
+  animation: renewal-skeleton-wave 1.25s ease-in-out infinite;
+}
+@keyframes renewal-skeleton-wave {
+  100% { transform: translateX(100%); }
+}
+.stat-icon.skeleton-shimmer { border-radius: 12px; box-shadow: none; }
+.stat strong.skeleton-shimmer {
+  display: block;
+  width: 74px;
+  min-height: 29px;
+  border-radius: 7px;
+  font-size: 0 !important;
+  line-height: 1;
+}
+.skeleton-row td { padding-top: 18px; padding-bottom: 18px; }
+.skeleton-profile { display:flex; align-items:center; gap:12px; min-width:150px; }
+.skeleton-circle { width:42px; height:42px; flex:0 0 42px; border-radius:50%; }
+.skeleton-copy { display:grid; gap:8px; min-width:0; width:100%; }
+.skeleton-line { display:block; height:10px; border-radius:20px; }
+.skeleton-line.tall { height:13px; }
+.skeleton-line.w-95 { width:95%; }
+.skeleton-line.w-85 { width:85%; }
+.skeleton-line.w-75 { width:75%; }
+.skeleton-line.w-65 { width:65%; }
+.skeleton-line.w-55 { width:55%; }
+.skeleton-line.w-45 { width:45%; }
+.skeleton-line.w-35 { width:35%; }
+.skeleton-line.w-25 { width:25%; }
+.skeleton-stack { display:grid; gap:8px; max-width:170px; }
+.skeleton-pill { width:82px; height:23px; border-radius:20px; }
+.skeleton-action { display:flex; justify-content:flex-end; gap:7px; }
+.skeleton-action .skeleton-line { width:29px; height:29px; border-radius:8px; }
+.skeleton-list-row {
+  display:flex; align-items:center; gap:12px; min-height:55px;
+  border-bottom:1px solid #edf0f5;
+}
+.skeleton-list-row:last-child { border-bottom:0; }
+.skeleton-list-row .skeleton-circle { width:30px; height:30px; flex-basis:30px; border-radius:9px; }
+.skeleton-list-row .skeleton-copy { flex:1; }
+.skeleton-list-row .skeleton-line.end { width:55px; flex:0 0 55px; }
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer::after, .skeleton-line::after, .skeleton-circle::after {
+    animation:none; transform:none; opacity:.25;
+  }
+}
+
+
+/* Suspended account: highlight the customer name and avatar in red */
+tbody tr.row-suspended td {
+  background: #fff1f2;
+  border-color: #f2cfd3;
+}
+tbody tr.row-suspended td:first-child {
+  border-left-color: #d83d4d;
+}
+tbody tr.row-suspended .client-copy b {
+  color: #c6283d;
+}
+tbody tr.row-suspended .client-avatar {
+  background: linear-gradient(145deg, #f16b78, #bd263b);
+  box-shadow: 0 3px 9px rgba(189, 38, 59, .20);
+}
+.badge.red {
+  background: #ffeaec;
+  color: #bd263b;
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>

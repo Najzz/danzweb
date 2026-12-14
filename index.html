@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f8fc">
+<title>RenewalPro — Website Renewal Manager</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito+Sans:wght@400;600;700;800;900&display=swap');
+
+:root {
+  --page: #f7f8fc;
+  --surface: #ffffff;
+  --ink: #202638;
+  --muted: #737d91;
+  --line: #e8ebf2;
+  --purple: #5146cf;
+  --purple-dark: #4035b7;
+  --green: #20a77e;
+  --red: #c75b61;
+  --yellow: #d9a62d;
+  --violet: #8b63c7;
+  --shadow: 0 8px 24px rgba(30, 43, 74, .055);
+}
+
+* { box-sizing: border-box; }
+html { min-height: 100%; background: var(--page); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--page);
+  color: var(--ink);
+  font-family: 'DM Sans', 'Nunito Sans', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+
+/* Main dashboard shell */
+.app {
+  min-height: 100vh;
+  width: min(100%, 1600px);
+  margin: 0 auto;
+  background: var(--page);
+}
+.topbar {
+  min-height: 84px;
+  padding: 14px 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  background: #fff;
+  border-bottom: 1px solid #e5e8ef;
+  box-shadow: 0 2px 8px rgba(22, 34, 60, .025);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.topbar-left, .brand, .top-nav, .top-actions {
+  display: flex;
+  align-items: center;
+}
+.topbar-left { gap: 30px; min-width: 0; }
+.brand {
+  gap: 9px;
+  color: #5147bf;
+  text-decoration: none;
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: -.8px;
+  white-space: nowrap;
+}
+.brand-mark {
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(145deg, #7468e7, #4438b8);
+  border-radius: 8px 8px 8px 3px;
+  font-size: 17px;
+  font-weight: 900;
+  box-shadow: 0 4px 9px rgba(81, 70, 207, .2);
+}
+.top-nav { gap: 22px; height: 100%; }
+.top-nav-link {
+  border: 0;
+  padding: 12px 0;
+  background: transparent;
+  color: #788196;
+  font-size: 13px;
+  font-weight: 600;
+}
+.top-nav-link.active, .top-nav-link:hover { color: #252b3a; }
+.top-nav-link.active { font-weight: 800; }
+.top-actions { gap: 13px; }
+.btn {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 11px 16px;
+  min-height: 43px;
+  background: #fff;
+  color: #475066;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.btn:hover { transform: translateY(-1px); box-shadow: 0 5px 12px rgba(25, 37, 70, .08); }
+.btn.primary {
+  background: linear-gradient(135deg, #6256e4, #493dc4);
+  border-color: #5145cf;
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(81, 70, 207, .18);
+}
+.btn.primary:hover { background: linear-gradient(135deg, #5549d4, #4035b7); }
+.btn-icon { font-size: 17px; line-height: 1; }
+.export-btn { color: #fff; background: #20ae83; border-color: #20ae83; }
+.export-btn:hover { background: #179a73; }
+.avatar {
+  width: 43px;
+  height: 43px;
+  border: 3px solid #f1efff;
+  border-radius: 50%;
+  background: #5146cf;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  box-shadow: 0 0 0 1px #d9d5ff;
+}
+
+/* Hero and search */
+.main { padding: 26px 25px 35px; }
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  margin-bottom: 27px;
+}
+.hero-copy { min-width: 0; }
+.eyebrow {
+  display: none;
+  margin-bottom: 5px;
+  color: #8b91a2;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.2px;
+}
+.hero h1 {
+  margin: 0;
+  color: #1f2533;
+  font-size: clamp(25px, 2.4vw, 32px);
+  line-height: 1.2;
+  letter-spacing: -1.05px;
+  font-weight: 900;
+}
+.hero p {
+  margin: 6px 0 0;
+  color: #717b8e;
+  font-size: 13px;
+}
+.hero-search {
+  width: min(350px, 38%);
+  min-height: 56px;
+  padding: 0 15px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border: 1px solid #e4e7ee;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 3px 9px rgba(20, 34, 65, .025);
+}
+.hero-search span { color: #8791a3; font-size: 24px; line-height: 1; }
+.hero-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+}
+.hero-search input::placeholder { color: #8a93a4; }
+
+/* Summary cards */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 19px;
+  margin: 0 0 31px;
+}
+.stat {
+  min-width: 0;
+  min-height: 140px;
+  padding: 12px 14px 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: #fff;
+  border: 1px solid #e5e8f0;
+  border-bottom: 4px solid #aaa;
+  border-radius: 17px;
+  box-shadow: 0 4px 13px rgba(30, 43, 74, .035);
+}
+.stat-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 7px;
+  border-radius: 12px;
+  font-size: 19px;
+  font-weight: 900;
+}
+.stat strong {
+  display: block;
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  color: #202638;
+  font-family: 'Nunito Sans', 'DM Sans', sans-serif;
+  font-size: clamp(21px, 2vw, 27px);
+  font-weight: 900;
+  letter-spacing: -.8px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.stat-label {
+  display: block;
+  margin-top: 4px;
+  color: #5e6572;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .15px;
+  white-space: nowrap;
+}
+.stat-purple { border-color: #e2e0fb; border-bottom-color: #6357c8; }
+.stat-purple .stat-icon { background: #eeedff; color: #5b50c7; }
+.stat-green { border-color: #d8f1e8; border-bottom-color: #25a47f; }
+.stat-green .stat-icon { background: #e3f8ef; color: #21a77d; }
+.stat-red { border-color: #f3dfe2; border-bottom-color: #c65c63; }
+.stat-red .stat-icon { background: #ffe9eb; color: #d25a63; }
+.stat-yellow { border-color: #f3e9c8; border-bottom-color: #d8a62f; }
+.stat-yellow .stat-icon { background: #fff4d5; color: #c58e18; }
+.stat-violet { border-color: #e9e0f6; border-bottom-color: #8962c2; }
+.stat-violet .stat-icon { background: #f1eaff; color: #875fc1; }
+
+/* Filters and records */
+.records-section { min-width: 0; }
+.filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 13px;
+  margin-bottom: 16px;
+}
+.filter-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.filter-chip {
+  min-height: 39px;
+  padding: 8px 14px;
+  border: 1px solid #d9dce5;
+  border-radius: 11px;
+  background: #fff;
+  color: #596174;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 2px 5px rgba(30, 43, 74, .025);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.filter-chip:hover { transform: translateY(-1px); box-shadow: 0 4px 9px rgba(30, 43, 74, .08); }
+.filter-chip.urgent { background: #5749d1; border-color: #5749d1; color: #fff; }
+.filter-chip.active-services { background: #f2f8ed; border-color: #e5ecd8; }
+.filter-chip.expired-filter { background: #fff5dd; border-color: #efdfb7; }
+.filter-chip.all-projects { background: #ffedcf; border-color: #f0d8ad; }
+.filter-chip.active:not(.urgent):not(.active-services):not(.expired-filter):not(.all-projects) { outline: 2px solid #bbb5f4; }
+.filter-chip.active-services.active { box-shadow: inset 0 0 0 2px #76c5a8; }
+.filter-chip.expired-filter.active { box-shadow: inset 0 0 0 2px #e4b84e; }
+.filter-chip.all-projects.active { box-shadow: inset 0 0 0 2px #d8ae66; }
+.filter-chip.urgent.active { box-shadow: 0 4px 10px rgba(81, 70, 207, .2); }
+.record-tools { display: flex; align-items: center; justify-content: flex-end; gap: 7px; }
+#recordCount {
+  margin-right: 7px;
+  color: #626b7c;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.record-tools select {
+  max-width: 145px;
+  min-height: 34px;
+  padding: 6px 8px;
+  border: 1px solid #e3e6ed;
+  border-radius: 8px;
+  background: #fff;
+  color: #667085;
+  font-size: 10px;
+  outline: 0;
+}
+.panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e7eaf0;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+.records-panel { border-radius: 14px; }
+.table-wrap { width: 100%; overflow-x: auto; }
+table {
+  width: 100%;
+  min-width: 880px;
+  border-collapse: separate;
+  border-spacing: 0 8px;
+  padding: 0 0 7px;
+}
+thead th {
+  padding: 12px 16px 11px;
+  color: #252b38;
+  background: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .75px;
+  text-align: left;
+  white-space: nowrap;
+}
+thead th:first-child { padding-left: 19px; }
+tbody td {
+  padding: 12px 14px;
+  border-top: 1px solid #e7eaf0;
+  border-bottom: 1px solid #e7eaf0;
+  background: #fff;
+  vertical-align: middle;
+}
+tbody td:first-child {
+  border-left: 4px solid #d8dce6;
+  border-radius: 11px 0 0 11px;
+  padding-left: 11px;
+}
+tbody td:last-child {
+  border-right: 1px solid #e7eaf0;
+  border-radius: 0 11px 11px 0;
+}
+tbody tr.row-expired td { background: #fff5f5; border-color: #f0d9db; }
+tbody tr.row-expired td:first-child { border-left-color: #ce6268; }
+tbody tr.row-urgent td { background: #fffaf0; border-color: #f1e5c9; }
+tbody tr.row-urgent td:first-child { border-left-color: #d9a637; }
+.client-profile { display: flex; align-items: center; gap: 11px; min-width: 190px; }
+.client-avatar {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #7167e0, #493dc2);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  box-shadow: 0 3px 8px rgba(81, 70, 207, .18);
+}
+.client-copy { min-width: 0; }
+.client-copy b {
+  display: block;
+  max-width: 180px;
+  overflow: hidden;
+  color: #273047;
+  font-size: 12px;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.client-copy small, .client-caption {
+  display: block;
+  max-width: 180px;
+  overflow: hidden;
+  color: #70798b;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.client-caption { margin-top: 2px; color: #9299a7; font-size: 9px; }
+.service-cell { min-width: 210px; }
+.domain-name {
+  display: block;
+  margin-bottom: 5px;
+  color: #3572ba;
+  font-size: 12px;
+  font-weight: 900;
+}
+.service-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 5px; }
+.service-tag {
+  padding: 3px 7px;
+  border: 1px solid #dce6f3;
+  border-radius: 6px;
+  background: #f1f6fc;
+  color: #46617e;
+  font-size: 9px;
+  font-weight: 800;
+}
+.service-tag.soft { background: #f6f6fb; border-color: #e6e5f0; color: #77768e; }
+.service-name { display: block; color: #81899a; font-size: 10px; }
+.expiry-cell { min-width: 170px; }
+.expiry-cell > b { display: block; color: #293044; font-size: 12px; font-weight: 900; }
+.expiry-pill {
+  display: inline-flex;
+  margin: 5px 0 4px;
+  padding: 4px 8px;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .2px;
+}
+.expiry-pill.normal { background: #eaf7ef; color: #24835e; }
+.expiry-pill.urgent { background: #fff0d6; color: #9b6b15; }
+.expiry-pill.expired { background: #ffe7e9; color: #b34b53; }
+.status-line { margin-top: 1px; }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 7px;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 900;
+}
+.badge.green { background: #e8f7ef; color: #16845b; }
+.badge.amber { background: #fff3db; color: #a76508; }
+.badge.red { background: #ffeaec; color: #bd414e; }
+.badge.gray { background: #edf0f5; color: #5e687b; }
+.badge.blue { background: #edf2ff; color: #4e5fc3; }
+.cost-cell { min-width: 120px; }
+.cost-value {
+  display: block;
+  color: #25835f;
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.cost-cell small { display: block; margin-top: 2px; color: #7b8494; font-size: 10px; }
+.actions { display: flex; align-items: center; justify-content: flex-start; gap: 5px; }
+.icon-action {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e4e7ee;
+  border-radius: 8px;
+  background: #fff;
+  color: #647086;
+  font-size: 15px;
+  font-weight: 800;
+  transition: background .15s ease, border-color .15s ease, transform .15s ease;
+}
+.icon-action:hover { transform: translateY(-1px); background: #f7f8fc; border-color: #cbd2df; }
+.renew-action { color: #23845e; border-color: #b8dfce; background: #f6fcf8; }
+.edit-action { color: #5364c7; }
+.status-action { color: #a06e17; }
+.delete-action { color: #bd4d57; }
+.empty { padding: 40px 16px; color: var(--muted); text-align: center; }
+.empty b { display: block; color: #3d4659; font-size: 13px; }
+.empty p { margin: 4px 0 0; font-size: 11px; }
+.empty-icon { margin-bottom: 7px; color: #a2aabd; font-size: 28px; }
+.empty.compact { padding: 22px 10px; font-size: 12px; }
+
+/* History and alerts */
+.lower-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid #edf0f4;
+}
+.panel-head h2 { margin: 0; color: #273047; font-size: 14px; font-weight: 900; }
+.muted { margin: 4px 0 0; color: #818a9a; font-size: 11px; }
+.panel-tag {
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #f4f2ff;
+  color: #6559c7;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .6px;
+  white-space: nowrap;
+}
+.notice-list, .history-list { padding: 5px 17px 12px; }
+.notice-row, .history-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #eff1f5;
+}
+.notice-row:last-child, .history-row:last-child, .activity-row:last-child { border-bottom: 0; }
+.notice-dot { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: #e2a334; }
+.notice-row div, .history-row div { min-width: 0; }
+.notice-row b, .history-row b { display: block; color: #354056; font-size: 11px; }
+.notice-row small, .history-row small { display: block; color: #8790a0; font-size: 10px; }
+.notice-row strong { margin-left: auto; color: #a56e10; font-size: 10px; white-space: nowrap; }
+.history-symbol {
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 9px;
+  background: #efedff;
+  color: #5a4dc7;
+  font-size: 16px;
+}
+.history-amount { color: #23845e; font-size: 10px; white-space: nowrap; }
+.history-row time, .activity-row time { margin-left: auto; color: #8992a2; font-size: 9px; white-space: nowrap; }
+.activity-panel { margin-top: 17px; }
+.activity-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #eff1f5; }
+.activity-row b { display: block; color: #5b50c4; font-size: 9px; text-transform: uppercase; letter-spacing: .4px; }
+.activity-row small { display: block; color: #687386; font-size: 10px; }
+footer { margin-top: 18px; color: #929aaa; font-size: 10px; }
+
+/* Modal forms */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(22, 28, 45, .48);
+  backdrop-filter: blur(3px);
+}
+.modal-backdrop.show { display: flex; }
+.modal {
+  width: min(580px, 100%);
+  max-height: 92vh;
+  overflow: auto;
+  border: 1px solid #e8eaf0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 25px 80px rgba(11, 23, 59, .25);
+}
+.modal.narrow { width: min(460px, 100%); }
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 17px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.modal-head h2 { margin: 0; color: #263047; font-size: 16px; }
+.close { border: 0; background: transparent; color: #778196; font-size: 23px; }
+.modal-body { display: grid; gap: 12px; padding: 18px 20px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.modal label, .auth-card label {
+  display: grid;
+  gap: 5px;
+  color: #475467;
+  font-size: 11px;
+  font-weight: 800;
+}
+.modal input, .modal select, .modal textarea, .auth-card input {
+  width: 100%;
+  padding: 10px 11px;
+  border: 1px solid #e1e5ed;
+  border-radius: 9px;
+  outline: 0;
+  background: #fff;
+  color: #293247;
+  font-size: 12px;
+  font-weight: 500;
+}
+.modal input:focus, .modal select:focus, .modal textarea:focus, .auth-card input:focus {
+  border-color: #8279e3;
+  box-shadow: 0 0 0 3px rgba(98, 86, 228, .1);
+}
+.modal .full { grid-column: 1 / -1; }
+.modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--line);
+}
+.renew-info { padding: 11px; border-radius: 9px; background: #f5f6fc; color: #34405a; font-size: 12px; }
+.renew-info small { display: block; margin-top: 3px; color: #7d8798; }
+.hint { margin: 0; color: #818b9d; font-size: 10px; }
+
+/* Login and setup views */
+.center-view {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: radial-gradient(circle at top left, #ecebff, transparent 43%), var(--page);
+}
+.auth-card {
+  width: min(420px, 100%);
+  padding: 28px;
+  border: 1px solid #e7e9f0;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+.auth-card.wide { width: min(520px, 100%); }
+.auth-card .brand-line { display: flex; align-items: center; gap: 11px; margin-bottom: 23px; }
+.auth-card .brand-icon {
+  width: 38px; height: 38px; display: grid; place-items: center;
+  border-radius: 11px; background: #5146cf; color: #fff; font-size: 18px; font-weight: 900;
+}
+.auth-card .brand-line b { display: block; color: #5146bf; font-size: 15px; }
+.auth-card .brand-line small { display: block; color: #8b94a5; font-size: 11px; }
+.auth-card h1 { margin: 0; color: #242b3c; font-size: 22px; line-height: 1.25; }
+.auth-card .muted { color: #788396; font-size: 12px; }
+.auth-card form { margin-top: 20px; }
+.form-stack { display: grid; gap: 13px; }
+.full { width: 100%; margin-top: 3px; }
+.form-error { min-height: 15px; color: #bd414e; font-size: 11px; }
+.setup-steps { margin: 17px 0; padding: 10px 14px; border-radius: 10px; background: #f5f6fc; font-size: 12px; }
+.setup-steps p { margin: 7px 0; }
+.alert { padding: 11px 13px; border-radius: 9px; font-size: 11px; }
+.alert.warning { background: #fff4df; color: #87570d; }
+code { padding: 2px 4px; border-radius: 4px; background: #eef1f7; font-size: 11px; }
+.global-message { margin-bottom: 14px; padding: 11px 13px; border-radius: 9px; background: #fff4df; color: #87570d; font-size: 12px; }
+.toast {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 50;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #202638;
+  color: #fff;
+  box-shadow: var(--shadow);
+  font-size: 12px;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: .2s;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast.error { background: #a52f3d; }
+
+/* Responsive layout */
+@media (max-width: 1120px) {
+  .stats { gap: 12px; }
+  .stat { min-height: 130px; padding: 11px; }
+  .stat-label { font-size: 9px; }
+  .filter-row { align-items: flex-start; flex-direction: column; }
+  .record-tools { width: 100%; justify-content: flex-end; }
+}
+@media (max-width: 760px) {
+  .topbar { min-height: 70px; padding: 11px 14px; }
+  .topbar-left { gap: 14px; }
+  .brand { font-size: 18px; }
+  .brand-mark { width: 27px; height: 27px; }
+  .top-nav { gap: 11px; }
+  .top-nav-link { font-size: 11px; }
+  .top-actions { gap: 7px; }
+  .btn { min-height: 37px; padding: 8px 10px; border-radius: 9px; font-size: 10px; }
+  .btn-icon { font-size: 14px; }
+  .avatar { width: 35px; height: 35px; font-size: 10px; }
+  .main { padding: 20px 13px 28px; }
+  .hero { align-items: flex-start; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+  .hero h1 { font-size: 25px; }
+  .hero-search { width: 100%; min-height: 46px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-bottom: 21px; }
+  .stat { min-height: 117px; padding: 10px 11px; border-radius: 13px; }
+  .stat-icon { width: 35px; height: 35px; margin-bottom: 5px; font-size: 16px; }
+  .stat strong { font-size: 21px; }
+  .stat-label { font-size: 9px; white-space: normal; }
+  .filter-chips { gap: 6px; }
+  .filter-chip { min-height: 35px; padding: 7px 9px; font-size: 10px; }
+  .record-tools { justify-content: flex-start; flex-wrap: wrap; }
+  #recordCount { width: 100%; margin: 0 0 2px; }
+  .record-tools select { max-width: none; flex: 1; }
+  .lower-grid { grid-template-columns: 1fr; gap: 12px; margin-top: 13px; }
+  .panel-head { padding: 13px 14px; }
+  .notice-list, .history-list { padding: 5px 13px 10px; }
+  .history-row { flex-wrap: wrap; }
+  .history-row time { margin-left: 39px; }
+  .activity-row { align-items: flex-start; }
+}
+@media (max-width: 430px) {
+  .top-nav { display: none; }
+  .export-btn { width: 38px; padding: 7px; overflow: hidden; gap: 0; font-size: 0; }
+  .export-btn .btn-icon { font-size: 17px; }
+  .add-btn { padding-inline: 9px; }
+  .add-btn .btn-icon { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat:last-child { grid-column: 1 / -1; }
+  .filter-chip { font-size: 9px; }
+  .panel-tag { display: none; }
+  .form-grid { grid-template-columns: 1fr; }
+  .modal .full { grid-column: auto; }
+}
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<div id="configView" class="center-view" hidden>
+  <div class="auth-card wide">
+    <div class="brand-line"><span class="brand-icon">R</span><div><b>RenewalPro</b><small>Supabase setup</small></div></div>
+    <h1>Hubungkan ke Supabase</h1>
+    <p class="muted">Konfigurasi belum diisi. Buka file <b>config.js</b> dan masukkan Project URL serta Publishable Key dari Supabase Dashboard.</p>
+    <div class="setup-steps">
+      <p><b>1.</b> Supabase Dashboard → Project Settings → API.</p>
+      <p><b>2.</b> Salin Project URL.</p>
+      <p><b>3.</b> Salin Publishable Key (atau anon public key lama).</p>
+      <p><b>4.</b> Isi kedua nilai tersebut di <code>config.js</code>, simpan, lalu muat ulang halaman.</p>
+    </div>
+    <div class="alert warning">Jangan masukkan Secret Key atau service_role key ke browser.</div>
+  </div>
+</div>
+
+<div id="loginView" class="center-view" hidden>
+  <div class="auth-card">
+    <div class="brand-line"><span class="brand-icon">R</span><div><b>RenewalPro</b><small>Website renewal management</small></div></div>
+    <h1>Masuk ke akun admin</h1>
+    <p class="muted">Gunakan email dan password Supabase Authentication yang telah didaftarkan sebagai admin.</p>
+    <form id="loginForm" class="form-stack">
+      <label>Email<input id="loginEmail" type="email" required autocomplete="username" placeholder="admin@email.com"></label>
+      <label>Password<input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Password"></label>
+      <button class="btn primary full" type="submit" id="loginBtn">Masuk</button>
+      <div id="loginError" class="form-error" role="alert"></div>
+    </form>
+  </div>
+</div>
+
+<div id="deniedView" class="center-view" hidden>
+  <div class="auth-card">
+    <div class="brand-line"><span class="brand-icon">R</span><div><b>RenewalPro</b><small>Akses admin</small></div></div>
+    <h1>Akun belum terdaftar sebagai admin</h1>
+    <p class="muted">Akun berhasil login, tetapi belum ditemukan di tabel <code>public.admins</code>. Tambahkan user ini sebagai admin melalui Supabase SQL Editor.</p>
+    <button class="btn" id="deniedLogout">Keluar</button>
+  </div>
+</div>
+
+<div id="appShell" class="app" hidden>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="brand" href="#" aria-label="RenewalPro Dashboard">
+        <span class="brand-mark">R</span><span>RenewalPro</span>
+      </a>
+      <nav class="top-nav" aria-label="Navigasi utama">
+        <button class="top-nav-link" data-filter="all">Clients</button>
+        <button class="top-nav-link active" data-filter="all">Dashboard</button>
+      </nav>
+    </div>
+    <div class="top-actions">
+      <button class="btn export-btn" id="exportBtn"><span class="btn-icon">⇧</span> Export</button>
+      <button class="btn primary add-btn" id="addBtn"><span class="btn-icon">＋</span> New Website</button>
+      <button class="avatar" id="logoutBtn" title="Keluar" aria-label="Keluar">AD</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">WEBSITE MANAGEMENT</div>
+        <h1 id="pageTitle">Dashboard Overview</h1>
+        <p id="welcomeText">Business performance &amp; renewal tracking.</p>
+      </div>
+      <div class="hero-search">
+        <span aria-hidden="true">⌕</span>
+        <input id="searchInput" type="search" placeholder="Search by client, website, or domain..." aria-label="Cari pelanggan atau website">
+      </div>
+    </section>
+
+    <div id="globalMessage" class="global-message" hidden></div>
+
+    <section class="stats" aria-label="Ringkasan bisnis">
+      <article class="stat stat-purple">
+        <div class="stat-icon">♟</div>
+        <strong id="totalCount">0</strong>
+        <span class="stat-label">TOTAL CLIENTS</span>
+      </article>
+      <article class="stat stat-green">
+        <div class="stat-icon">▤</div>
+        <strong id="activeCount">0</strong>
+        <span class="stat-label">ACTIVE SERVICES</span>
+      </article>
+      <article class="stat stat-red">
+        <div class="stat-icon">⚠</div>
+        <strong id="expiredCount">0</strong>
+        <span class="stat-label">EXPIRED SERVICES</span>
+      </article>
+      <article class="stat stat-yellow">
+        <div class="stat-icon">▣</div>
+        <strong id="monthlyRevenue">Rp0</strong>
+        <span class="stat-label">REVENUE (MONTH)</span>
+      </article>
+      <article class="stat stat-violet">
+        <div class="stat-icon">◉</div>
+        <strong id="totalRevenue">Rp0</strong>
+        <span class="stat-label">TOTAL (ALL TIME)</span>
+      </article>
+    </section>
+
+    <section class="records-section">
+      <div class="filter-row">
+        <div class="filter-chips" role="group" aria-label="Filter website">
+          <button class="filter-chip urgent active" data-filter="urgent">🔥 Urgent (30 Days)</button>
+          <button class="filter-chip active-services" data-filter="active">🟢 All Active</button>
+          <button class="filter-chip expired-filter" data-filter="expired">⚠ Expired</button>
+          <button class="filter-chip all-projects" data-filter="all">▰ All Projects</button>
+        </div>
+        <div class="record-tools">
+          <span id="recordCount">Showing 0 Records</span>
+          <select id="statusFilter" aria-label="Filter status">
+            <option value="all">All statuses</option>
+            <option value="active">Active</option>
+            <option value="soon">Urgent</option>
+            <option value="expired">Expired</option>
+            <option value="suspended">Suspended</option>
+            <option value="pending">Pending</option>
+          </select>
+          <select id="sortFilter" aria-label="Urutkan data">
+            <option value="nearest">Expiry: nearest</option>
+            <option value="furthest">Expiry: furthest</option>
+            <option value="name">Name: A–Z</option>
+            <option value="newest">Newest</option>
+          </select>
+        </div>
+      </div>
+
+      <section class="panel records-panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="client-col">CLIENT PROFILE</th>
+                <th class="service-col">SERVICE DETAILS</th>
+                <th class="expiry-col">EXPIRY STATUS</th>
+                <th class="cost-col">COSTS</th>
+                <th class="actions-col">ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody id="websiteRows"></tbody>
+          </table>
+          <div class="empty" id="emptyState" hidden>
+            <div class="empty-icon">▤</div>
+            <b>No website records found</b>
+            <p>Try another filter or add your first website.</p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <div class="lower-grid">
+      <section class="panel">
+        <div class="panel-head">
+          <div><h2>Renewal Alerts</h2><p class="muted">Websites expiring in the next 7 days</p></div>
+          <span class="panel-tag">ACTION NEEDED</span>
+        </div>
+        <div class="notice-list" id="noticeList"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head">
+          <div><h2>Renewal History</h2><p class="muted">Latest renewal transactions</p></div>
+          <span class="panel-tag">RECENT</span>
+        </div>
+        <div class="history-list" id="renewalList"></div>
+      </section>
+    </div>
+
+    <section class="panel activity-panel">
+      <div class="panel-head">
+        <div><h2>Recent Activity</h2><p class="muted">Latest changes made by administrators</p></div>
+      </div>
+      <div class="history-list" id="activityList"></div>
+    </section>
+    <footer>RenewalPro · Supabase PostgreSQL · Keep your database backed up regularly.</footer>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="siteModal"><div class="modal">
+  <div class="modal-head"><h2 id="siteModalTitle">Tambah Website</h2><button class="close" data-close="siteModal">×</button></div>
+  <form id="siteForm"><div class="modal-body"><input type="hidden" id="siteId">
+    <div class="form-grid">
+      <label>Nama website *<input id="siteName" required placeholder="Toko Online ABC"></label>
+      <label>Nama pelanggan *<input id="siteCustomer" required placeholder="Nama pelanggan"></label>
+      <label class="full">Domain *<input id="siteDomain" required placeholder="contoh.com"></label>
+      <label>Tanggal mulai<input type="date" id="siteStart"></label>
+      <label>Tanggal kedaluwarsa *<input type="date" id="siteExpiry" required></label>
+      <label>Biaya perpanjangan (Rp)<input type="text" id="sitePrice" data-money inputmode="numeric" autocomplete="off" value="0" placeholder="Contoh: 150.000"></label>
+      <label>Status<select id="siteStatus"><option value="active">Aktif</option><option value="pending">Pending</option><option value="suspended">Suspended</option></select></label>
+      <label class="full">Catatan<textarea id="siteNotes" rows="3" placeholder="Catatan tambahan (opsional)"></textarea></label>
+    </div>
+  </div><div class="modal-foot"><button type="button" class="btn" data-close="siteModal">Batal</button><button class="btn primary" type="submit">Simpan Website</button></div></form>
+</div></div>
+
+<div class="modal-backdrop" id="renewModal"><div class="modal narrow">
+  <div class="modal-head"><h2>Perpanjang Masa Aktif</h2><button class="close" data-close="renewModal">×</button></div>
+  <form id="renewForm"><div class="modal-body"><input type="hidden" id="renewId">
+    <div class="renew-info" id="renewInfo"></div>
+    <label>Tambahan waktu<select id="renewPeriod"><option value="7d">7 hari</option><option value="30d" selected>30 hari</option><option value="3m">3 bulan</option><option value="6m">6 bulan</option><option value="12m">1 tahun</option><option value="custom">Jumlah hari khusus</option></select></label>
+    <label id="customDaysWrap" hidden>Jumlah hari<input type="number" id="customDays" min="1" max="3650" value="30"></label>
+    <label>Nominal pembayaran (Rp)<input type="text" id="renewAmount" data-money inputmode="numeric" autocomplete="off" value="0" placeholder="Contoh: 150.000"></label>
+    <label>Catatan perpanjangan<textarea id="renewNotes" rows="2" placeholder="Opsional"></textarea></label>
+    <p class="hint">Perpanjangan dilakukan secara atomik di database. Jika masa aktif telah lewat, hitungan dimulai dari hari ini.</p>
+  </div><div class="modal-foot"><button type="button" class="btn" data-close="renewModal">Batal</button><button class="btn primary" type="submit">Simpan Perpanjangan</button></div></form>
+</div></div>
+<div id="toast" class="toast"></div>
+<script src="assets/app.js"></script>
+</body></html>

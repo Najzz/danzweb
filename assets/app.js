@@ -2,7 +2,12 @@
 (() => {
   "use strict";
 
+  // ==========================================
+  // CONFIGURATION
+  // ==========================================
+
   const cfg = window.RENEWAL_DESK_CONFIG || {};
+
   const configReady =
     /^https:\/\/[a-zA-Z0-9-]+\.supabase\.co\/?$/.test(cfg.supabaseUrl || "") &&
     typeof cfg.supabaseKey === "string" &&
@@ -16,6 +21,7 @@
   let websites = [];
   let renewals = [];
   let activities = [];
+
   let currentFilter = "urgent";
   let toastTimer = null;
   let actionConfirmResolver = null;
@@ -33,6 +39,7 @@
 
   function toast(message, type = "success") {
     const el = $("toast");
+
     el.textContent = message;
     el.className = "toast show " + type;
 
@@ -101,8 +108,9 @@
     }).format(new Date(value));
   }
 
-  // FORMAT NOMINAL RUPIAH
-  // Contoh: Rp1.500.000
+  // ==========================================
+  // FORMAT RUPIAH
+  // ==========================================
 
   function rupiah(value) {
     const amount = Number(value || 0);
@@ -152,6 +160,85 @@
       button.textContent = button.dataset.oldText;
       delete button.dataset.oldText;
     }
+  }
+
+  // ==========================================
+  // LOGIN LOADING ANIMATION
+  // ==========================================
+
+  function setLoginLoading(
+    loading,
+    message = "Sedang memverifikasi akun..."
+  ) {
+    const button = $("loginBtn");
+    const email = $("loginEmail");
+    const password = $("loginPassword");
+
+    let status = $("loginStatus");
+
+    // Buat elemen status otomatis
+    if (!status) {
+      status = document.createElement("div");
+
+      status.id = "loginStatus";
+      status.className = "login-status";
+      status.setAttribute("aria-live", "polite");
+
+      button.insertAdjacentElement("afterend", status);
+    }
+
+    if (loading) {
+
+      if (!button.dataset.originalHtml) {
+        button.dataset.originalHtml = button.innerHTML;
+      }
+
+      button.disabled = true;
+      email.disabled = true;
+      password.disabled = true;
+
+      status.hidden = false;
+      status.textContent = message;
+      status.className = "login-status loading";
+
+      button.innerHTML = `
+        <span class="login-loading-spinner"></span>
+        <span>Memverifikasi akun...</span>
+      `;
+
+    } else {
+
+      button.disabled = false;
+      email.disabled = false;
+      password.disabled = false;
+
+      if (button.dataset.originalHtml) {
+        button.innerHTML = button.dataset.originalHtml;
+        delete button.dataset.originalHtml;
+      }
+
+      status.hidden = true;
+      status.textContent = "";
+      status.className = "login-status";
+    }
+  }
+
+  // LOGIN SUCCESS
+  function setLoginSuccess() {
+    const button = $("loginBtn");
+    const status = $("loginStatus");
+
+    button.innerHTML = `
+      <span class="login-success-check">✓</span>
+      <span>Login berhasil!</span>
+    `;
+
+    status.hidden = false;
+
+    status.textContent =
+      "Login berhasil, menyiapkan dashboard...";
+
+    status.className = "login-status success";
   }
 
   // ==========================================
@@ -238,6 +325,7 @@
 
   function skeletonRow() {
     return `<tr class="skeleton-row" aria-hidden="true">
+
       <td>
         <div class="skeleton-profile">
           <span class="skeleton-circle"></span>
@@ -278,11 +366,13 @@
           <i class="skeleton-line"></i>
         </div>
       </td>
+
     </tr>`;
   }
 
   function skeletonListRow() {
     return `<div class="skeleton-list-row" aria-hidden="true">
+
       <span class="skeleton-circle"></span>
 
       <div class="skeleton-copy">
@@ -291,6 +381,7 @@
       </div>
 
       <i class="skeleton-line end"></i>
+
     </div>`;
   }
 
@@ -314,6 +405,7 @@
       Array.from({ length: 3 }, skeletonListRow).join("");
 
     $("emptyState").hidden = true;
+
     $("recordCount").textContent = "Loading records...";
   }
 
@@ -335,11 +427,13 @@
     }
 
     try {
+
       const [
         websiteResult,
         renewalResult,
         activityResult
       ] = await Promise.all([
+
         sb.from("websites")
           .select("*")
           .order("expiry_date", { ascending: true }),
@@ -352,6 +446,7 @@
           .select("*")
           .order("created_at", { ascending: false })
           .limit(8)
+
       ]);
 
       if (websiteResult.error) throw websiteResult.error;
@@ -365,6 +460,7 @@
       render();
 
     } catch (error) {
+
       if (showSkeleton) {
         $("websiteRows").innerHTML = "";
         $("noticeList").innerHTML = "";
@@ -375,6 +471,7 @@
       throw error;
 
     } finally {
+
       if (showSkeleton) {
         hideDashboardSkeleton();
       }
@@ -464,10 +561,12 @@
     );
 
     $("totalCount").textContent = uniqueClients.size;
+
     $("activeCount").textContent =
       counts.active + counts.soon;
 
-    $("expiredCount").textContent = counts.expired;
+    $("expiredCount").textContent =
+      counts.expired;
 
     $("monthlyRevenue").textContent =
       rupiah(monthlyRevenue);
@@ -492,6 +591,7 @@
     const statusFilter = $("statusFilter").value;
 
     let rows = websites.filter(site => {
+
       const searchable = [
         site.name,
         site.domain,
@@ -507,6 +607,7 @@
     const sort = $("sortFilter").value;
 
     rows.sort((a, b) => {
+
       if (sort === "name") {
         return String(a.name).localeCompare(
           String(b.name),
@@ -534,6 +635,7 @@
     // WEBSITE TABLE
 
     $("websiteRows").innerHTML = rows.map(site => {
+
       const status = statusOf(site);
       const remaining = daysLeft(site.expiry_date);
 
@@ -562,6 +664,7 @@
       return `<tr class="record-row ${statusClass}">
 
         <td class="client-cell">
+
           <div class="client-profile">
 
             <span class="client-avatar">
@@ -577,9 +680,11 @@
             </div>
 
           </div>
+
         </td>
 
         <td class="service-cell">
+
           <b class="domain-name">${domain}</b>
 
           <div class="service-tags">
@@ -588,9 +693,11 @@
           </div>
 
           <small class="service-name">${name}</small>
+
         </td>
 
         <td class="expiry-cell">
+
           <b>${formatDate(site.expiry_date)}</b>
 
           <span class="expiry-pill ${expiryClass}">
@@ -600,14 +707,18 @@
           <div class="status-line">
             ${badge(status)}
           </div>
+
         </td>
 
         <td class="cost-cell">
+
           <b class="cost-value">${rupiah(site.price)}</b>
           <small>Biaya Perpanjangan</small>
+
         </td>
 
         <td class="actions-cell">
+
           <div class="actions">
 
             <button
@@ -633,9 +744,11 @@
             </button>
 
             <button
-              class="action-btn ${status === "suspended"
-                ? "action-btn-activate"
-                : "action-btn-suspend"}"
+              class="action-btn ${
+                status === "suspended"
+                  ? "action-btn-activate"
+                  : "action-btn-suspend"
+              }"
               data-action="status"
               data-status="${statusAction}"
               data-id="${site.id}"
@@ -661,6 +774,7 @@
             </button>
 
           </div>
+
         </td>
 
       </tr>`;
@@ -668,7 +782,7 @@
 
     $("emptyState").hidden = rows.length !== 0;
 
-    // RENEWAL ALERTS
+    // WEBSITE SEGERA HABIS
 
     const urgentSites = websites
       .filter(site => statusOf(site) === "soon")
@@ -690,9 +804,11 @@
             </div>
 
             <strong>
-              ${daysLeft(site.expiry_date) === 0
-                ? "Hari ini"
-                : daysLeft(site.expiry_date) + " hari lagi"}
+              ${
+                daysLeft(site.expiry_date) === 0
+                  ? "Hari ini"
+                  : daysLeft(site.expiry_date) + " hari lagi"
+              }
             </strong>
 
           </div>
@@ -763,6 +879,7 @@
   // ==========================================
 
   function openSiteModal(site = null) {
+
     $("siteModalTitle").textContent =
       site ? "Edit Website" : "Tambah Website";
 
@@ -799,6 +916,7 @@
   // ==========================================
 
   function openRenewModal(site) {
+
     $("renewId").value = site.id;
 
     $("renewInfo").innerHTML =
@@ -821,12 +939,13 @@
   }
 
   // ==========================================
-  // CUSTOM LOADING UNTUK TAMBAH / EDIT
+  // LOADING TAMBAH / EDIT WEBSITE
   // ==========================================
 
   function showActionProgress(
     message = "Website sedang disimpan ke database Supabase. Mohon tunggu sebentar."
   ) {
+
     actionConfirmResolver = null;
     actionConfirmMode = "loading";
 
@@ -845,6 +964,7 @@
   // ==========================================
 
   async function saveSite(event) {
+
     event.preventDefault();
 
     const button = $("siteForm")
@@ -867,12 +987,16 @@
       );
 
       $("siteDomain").focus();
+
       return;
     }
 
     const payload = {
+
       name: $("siteName").value.trim(),
+
       customer: $("siteCustomer").value.trim(),
+
       domain,
 
       start_date:
@@ -893,7 +1017,8 @@
 
     const isEditing = Boolean(id);
 
-    // KUNCI TOMBOL
+    // LOADING BUTTON
+
     setBusy(
       button,
       true,
@@ -902,7 +1027,8 @@
         : "Menambahkan..."
     );
 
-    // TAMPILKAN LOADING ANIMATION
+    // LOADING MODAL
+
     showActionProgress(
       isEditing
         ? `Perubahan data ${domain} sedang disimpan ke database Supabase.`
@@ -910,9 +1036,11 @@
     );
 
     try {
+
       let result;
 
-      // EDIT WEBSITE
+      // EDIT
+
       if (isEditing) {
 
         result = await sb
@@ -924,7 +1052,8 @@
 
       } else {
 
-        // TAMBAH WEBSITE BARU
+        // ADD
+
         result = await sb
           .from("websites")
           .insert({
@@ -937,7 +1066,8 @@
 
       if (result.error) throw result.error;
 
-      // CATAT AKTIVITAS
+      // ACTIVITY LOG
+
       await logActivity(
         result.data.id,
         isEditing ? "edit" : "create",
@@ -946,26 +1076,24 @@
         }.`
       );
 
-      // TUTUP FORMULIR
       $("siteModal").classList.remove("show");
 
-      // REFRESH DATA
       let refreshWarning = "";
 
       try {
+
         await loadData();
 
       } catch (refreshError) {
-        console.error(
-          "Data tersimpan, tetapi dashboard gagal dimuat ulang:",
-          refreshError
-        );
+
+        console.error(refreshError);
 
         refreshWarning =
           " Data sudah tersimpan, tetapi dashboard perlu dimuat ulang.";
       }
 
-      // TAMPILKAN SUKSES
+      // SUCCESS
+
       setActionConfirmSuccess(
         isEditing
           ? "Website berhasil diperbarui!"
@@ -980,7 +1108,6 @@
 
     } catch (error) {
 
-      // TAMPILKAN ERROR
       setActionConfirmError(
         error.message ||
         "Gagal menyimpan website. Periksa koneksi dan izin database."
@@ -988,7 +1115,6 @@
 
     } finally {
 
-      // AKTIFKAN KEMBALI TOMBOL
       setBusy(button, false);
     }
   }
@@ -998,32 +1124,39 @@
   // ==========================================
 
   async function renewSite(event) {
+
     event.preventDefault();
 
     const button = $("renewForm")
       .querySelector('button[type="submit"]');
 
     const period = $("renewPeriod").value;
-    const custom = Number($("customDays").value) || 0;
+
+    const custom =
+      Number($("customDays").value) || 0;
 
     if (
       period === "custom" &&
       (custom < 1 || custom > 3650)
     ) {
+
       toast(
         "Jumlah hari harus 1 sampai 3650.",
         "error"
       );
+
       return;
     }
 
     setBusy(button, true, "Memproses...");
 
     try {
+
       const { data, error } = await sb.rpc(
         "renew_website",
         {
           p_website_id: $("renewId").value,
+
           p_period: period,
 
           p_custom_days:
@@ -1055,16 +1188,17 @@
       );
 
     } finally {
+
       setBusy(button, false);
     }
   }
 
   // ==========================================
   // CUSTOM CONFIRMATION MODAL
-  // CONFIRM > LOADING > SUCCESS / ERROR
   // ==========================================
 
   function askActionConfirm(options = {}) {
+
     return new Promise(resolve => {
 
       if (actionConfirmResolver) {
@@ -1083,8 +1217,6 @@
       const dialog = $("actionConfirmDialog");
       const icon = $("actionConfirmIcon");
       const accept = $("actionConfirmAccept");
-      const cancel = $("actionConfirmCancel");
-      const close = $("actionConfirmClose");
 
       $("actionConfirmEyebrow").textContent =
         options.eyebrow || "Konfirmasi tindakan";
@@ -1100,7 +1232,8 @@
         options.icon ||
         (variant === "success" ? "✓" : "!");
 
-      icon.className = "confirm-icon " + variant;
+      icon.className =
+        "confirm-icon " + variant;
 
       dialog.className =
         "confirm-dialog " + variant;
@@ -1112,8 +1245,9 @@
         "confirm-btn confirm-btn-primary " + variant;
 
       accept.disabled = false;
-      cancel.hidden = false;
-      close.hidden = false;
+
+      $("actionConfirmCancel").hidden = false;
+      $("actionConfirmClose").hidden = false;
 
       modal.classList.add("show");
       modal.setAttribute("aria-hidden", "false");
@@ -1121,14 +1255,17 @@
       document.body.classList.add("confirm-open");
 
       window.setTimeout(() => {
-        cancel.focus();
+        $("actionConfirmCancel").focus();
       }, 40);
     });
   }
 
-  // TUTUP MODAL KONFIRMASI
+  // ==========================================
+  // CLOSE CONFIRMATION
+  // ==========================================
 
   function closeActionConfirm(confirmed = false) {
+
     const modal = $("actionConfirmModal");
 
     if (!modal) return;
@@ -1154,12 +1291,13 @@
   }
 
   // ==========================================
-  // LOADING ANIMATION
+  // CONFIRM LOADING
   // ==========================================
 
   function setActionConfirmLoading(
     message = "Perubahan sedang disimpan ke database. Mohon tunggu sebentar."
   ) {
+
     actionConfirmMode = "loading";
 
     const dialog = $("actionConfirmDialog");
@@ -1179,7 +1317,8 @@
     $("actionConfirmTitle").textContent =
       "Sedang memproses...";
 
-    $("actionConfirmMessage").textContent = message;
+    $("actionConfirmMessage").textContent =
+      message;
 
     $("actionConfirmCancel").hidden = true;
     $("actionConfirmClose").hidden = true;
@@ -1194,10 +1333,11 @@
   }
 
   // ==========================================
-  // SUCCESS ANIMATION
+  // CONFIRM SUCCESS
   // ==========================================
 
   function setActionConfirmSuccess(title, message) {
+
     actionConfirmMode = "success";
 
     const dialog = $("actionConfirmDialog");
@@ -1229,15 +1369,14 @@
       "confirm-btn confirm-btn-primary success";
 
     accept.textContent = "Selesai";
-
-    accept.focus();
   }
 
   // ==========================================
-  // ERROR ANIMATION
+  // CONFIRM ERROR
   // ==========================================
 
   function setActionConfirmError(message) {
+
     actionConfirmMode = "error";
 
     const dialog = $("actionConfirmDialog");
@@ -1270,8 +1409,6 @@
       "confirm-btn confirm-btn-primary danger";
 
     accept.textContent = "Tutup";
-
-    accept.focus();
   }
 
   // ==========================================
@@ -1279,9 +1416,12 @@
   // ==========================================
 
   async function changeStatus(site, status) {
-    const isSuspending = status === "suspended";
+
+    const isSuspending =
+      status === "suspended";
 
     const confirmed = await askActionConfirm({
+
       variant: isSuspending ? "danger" : "success",
 
       eyebrow: isSuspending
@@ -1306,6 +1446,7 @@
     if (!confirmed) return;
 
     try {
+
       const { error } = await sb
         .from("websites")
         .update({ status })
@@ -1344,7 +1485,9 @@
   // ==========================================
 
   async function deleteSite(site) {
+
     const confirmed = await askActionConfirm({
+
       variant: "danger",
 
       eyebrow: "Hapus data website",
@@ -1362,6 +1505,7 @@
     if (!confirmed) return;
 
     try {
+
       await logActivity(
         site.id,
         "delete",
@@ -1395,11 +1539,14 @@
   // ==========================================
 
   function exportCsv() {
+
     if (!websites.length) {
+
       toast(
         "Belum ada data untuk diekspor.",
         "error"
       );
+
       return;
     }
 
@@ -1415,6 +1562,7 @@
     ]];
 
     websites.forEach(site => {
+
       rows.push([
         site.name,
         site.domain,
@@ -1425,9 +1573,11 @@
         statusOf(site),
         site.notes || ""
       ]);
+
     });
 
     const safeCell = value => {
+
       let text = String(value ?? "");
 
       if (/^[=+@\-]/.test(text)) {
@@ -1447,10 +1597,12 @@
     );
 
     const url = URL.createObjectURL(blob);
+
     const anchor = document.createElement("a");
 
     anchor.href = url;
     anchor.download = "renewalpro-websites.csv";
+
     anchor.click();
 
     URL.revokeObjectURL(url);
@@ -1461,11 +1613,24 @@
   // ==========================================
 
   async function signOut() {
-    await sb.auth.signOut();
 
-    currentUser = null;
+    try {
 
-    showOnly("loginView");
+      const { error } = await sb.auth.signOut();
+
+      if (error) throw error;
+
+      currentUser = null;
+
+      showOnly("loginView");
+
+    } catch (error) {
+
+      toast(
+        error.message || "Gagal logout.",
+        "error"
+      );
+    }
   }
 
   // ==========================================
@@ -1474,46 +1639,81 @@
 
   function bindEvents() {
 
-    // LOGIN
+    // ========================================
+    // LOGIN WITH LOADING
+    // ========================================
 
-    $("loginForm").addEventListener("submit", async event => {
-      event.preventDefault();
+    $("loginForm").addEventListener(
+      "submit",
+      async event => {
 
-      const button = $("loginBtn");
+        event.preventDefault();
 
-      setBusy(button, true, "Memeriksa...");
+        if ($("loginBtn").disabled) return;
 
-      $("loginError").textContent = "";
+        $("loginError").textContent = "";
 
-      try {
-        const { data, error } =
-          await sb.auth.signInWithPassword({
-            email: $("loginEmail").value.trim(),
-            password: $("loginPassword").value
+        setLoginLoading(
+          true,
+          "Menghubungkan ke server dan memverifikasi akun..."
+        );
+
+        try {
+
+          const { data, error } =
+            await sb.auth.signInWithPassword({
+
+              email: $("loginEmail").value.trim(),
+
+              password: $("loginPassword").value
+
+            });
+
+          if (error) throw error;
+
+          // CEK ADMIN
+
+          const allowed =
+            await ensureAdmin(data.user);
+
+          if (!allowed) {
+
+            await sb.auth.signOut();
+
+            currentUser = null;
+
+            showOnly("deniedView");
+
+            return;
+          }
+
+          // LOGIN BERHASIL
+
+          currentUser = data.user;
+
+          setLoginSuccess();
+
+          // TAMPILKAN SUKSES SEBENTAR
+          await new Promise(resolve => {
+            setTimeout(resolve, 650);
           });
 
-        if (error) throw error;
-
-        const allowed = await ensureAdmin(data.user);
-
-        if (!allowed) {
-          await sb.auth.signOut();
-          showOnly("deniedView");
-
-        } else {
-          currentUser = data.user;
+          // MASUK DASHBOARD
           await enterApp();
+
+        } catch (error) {
+
+          $("loginError").textContent =
+            error.message ||
+            "Login gagal. Periksa email dan password.";
+
+        } finally {
+
+          setLoginLoading(false);
         }
 
-      } catch (error) {
-
-        $("loginError").textContent =
-          error.message || "Login gagal.";
-
-      } finally {
-        setBusy(button, false);
       }
-    });
+    );
 
     // LOGOUT
 
@@ -1527,7 +1727,7 @@
       signOut
     );
 
-    // TAMBAH WEBSITE
+    // ADD WEBSITE
 
     $("addBtn").addEventListener("click", () => {
       openSiteModal();
@@ -1548,19 +1748,25 @@
     // RENEWAL PERIOD
 
     $("renewPeriod").addEventListener("change", () => {
+
       $("customDaysWrap").hidden =
         $("renewPeriod").value !== "custom";
+
     });
 
-    // CLOSE MODAL
+    // CLOSE MODALS
 
     document.querySelectorAll("[data-close]").forEach(button => {
+
       button.addEventListener("click", () => {
+
         $(button.dataset.close).classList.remove("show");
+
       });
+
     });
 
-    // BACKDROP MODAL
+    // MODAL BACKDROP
 
     document.querySelectorAll(".modal-backdrop").forEach(modal => {
 
@@ -1578,7 +1784,9 @@
 
           modal.classList.remove("show");
         }
+
       });
+
     });
 
     // CONFIRM CANCEL
@@ -1605,7 +1813,7 @@
 
     $("actionConfirmAccept").addEventListener("click", () => {
 
-      // TAHAP 1: KONFIRMASI
+      // CONFIRMATION TO LOADING
 
       if (actionConfirmMode === "confirm") {
 
@@ -1622,12 +1830,13 @@
         return;
       }
 
-      // TAHAP 2: TUTUP SUKSES / ERROR
+      // CLOSE SUCCESS OR ERROR
 
       if (
         actionConfirmMode === "success" ||
         actionConfirmMode === "error"
       ) {
+
         closeActionConfirm(false);
       }
 
@@ -1642,6 +1851,7 @@
         $("actionConfirmModal").classList.contains("show") &&
         actionConfirmMode !== "loading"
       ) {
+
         closeActionConfirm(false);
       }
 
@@ -1662,13 +1872,16 @@
         }
 
         document.querySelectorAll(".top-nav-link").forEach(nav => {
+
           nav.classList.toggle(
             "active",
             nav === button
           );
+
         });
 
         render();
+
       });
 
     });
@@ -1701,7 +1914,8 @@
 
     $("websiteRows").addEventListener("click", event => {
 
-      const button = event.target.closest("[data-action]");
+      const button =
+        event.target.closest("[data-action]");
 
       if (!button) return;
 
@@ -1735,10 +1949,8 @@
 
       input.addEventListener("input", () => {
 
-        const formatted =
+        input.value =
           formatMoneyInput(input.value);
-
-        input.value = formatted;
 
       });
 
@@ -1763,11 +1975,14 @@
 
     const email = currentUser?.email || "admin";
 
-    $("logoutBtn").textContent = initials(email);
+    $("logoutBtn").textContent =
+      initials(email);
 
     try {
 
       await loadData(true);
+
+      $("globalMessage").hidden = true;
 
     } catch (error) {
 
@@ -1792,12 +2007,16 @@
   async function boot() {
 
     if (!configReady) {
+
       showOnly("configView");
+
       return;
     }
 
     if (!window.supabase?.createClient) {
+
       showOnly("configView");
+
       return;
     }
 
@@ -1834,6 +2053,8 @@
 
         } else {
 
+          await sb.auth.signOut();
+
           showOnly("deniedView");
         }
 
@@ -1863,7 +2084,9 @@
     });
   }
 
+  // ==========================================
   // START APPLICATION
+  // ==========================================
 
   boot();
 
